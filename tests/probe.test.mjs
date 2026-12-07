@@ -108,3 +108,26 @@ test("unreachable server: exit 5 with a connect_failed envelope", () => {
   assert.equal(status, 5);
   assert.equal(out.error.code, "connect_failed");
 });
+
+// ---- CG-T12: openai/fileParams schema contract (O5, S29), checked on a synthetic snapshot ------------------
+test("CG-T12 accepts the four-property file schema and rejects each broken shape", async () => {
+  const { chatgptChecks } = await import("../lib/probe.mjs");
+  const file = (required, drop) => {
+    const properties = { download_url: { type: "string" }, file_id: { type: "string" }, mime_type: { type: "string" }, file_name: { type: "string" } };
+    if (drop) delete properties[drop];
+    return { type: "object", properties, required };
+  };
+  const tool = (name, fileSchema, fileParams = ["file"]) => ({
+    name, description: "x", annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    inputSchema: { type: "object", $defs: { F: fileSchema }, properties: { file: { $ref: "#/$defs/F" }, many: { type: "array", items: fileSchema } }, required: ["file"] },
+    _meta: { "openai/fileParams": fileParams },
+  });
+  const run = (...tools) => chatgptChecks({ tools, ui: [], calls: [] }).filter((x) => x.rule_id === "CG-T12").map((x) => x.target);
+  assert.deepEqual(run(tool("ok", file(["download_url", "file_id"]))), []);
+  assert.deepEqual(run(tool("ok-array", file(["download_url", "file_id"]), ["many"])), []);
+  assert.deepEqual(run(tool("no-name", file(["download_url", "file_id"], "file_name"))), ["tool:no-name"]);
+  assert.deepEqual(run(tool("one-required", file(["download_url"]))), ["tool:one-required"]);
+  assert.deepEqual(run(tool("too-strict", file(["download_url", "file_id", "mime_type"]))), ["tool:too-strict"]);
+  assert.deepEqual(run(tool("undeclared", file(["download_url", "file_id"]), ["missing"])), ["tool:undeclared"]);
+  assert.deepEqual(run({ name: "plain", description: "x", annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false }, inputSchema: { type: "object", properties: {} } }), []);
+});

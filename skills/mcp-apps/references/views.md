@@ -46,7 +46,7 @@ export default server;
 
 `ToolViewConfig` fields: `name`, `description`, `prefersBorder`, `csp` (`connectDomains`, `resourceDomains`, `frameDomains`, `baseUriDomains`), `permissions` (an **object**: `camera`, `microphone`, `geolocation`, `clipboardWrite`, each `{}`), `domain` (the app's own domain; ChatGPT submission wants `ui.domain`), `entrypoints` (ChatGPT launch surfaces; see `host-chatgpt`).
 
-Observed emitted metadata for a bound tool: `tools/list` has `_meta.ui.resourceUri = "ui://views/product-card.html"` (also under the key `ui/resourceUri`); the resource has `_meta.ui.csp`, `prefersBorder`, `openai/widgetDescription` (from `view.description`) and `openai/ui.availableDisplayModes`. No `openai/outputTemplate` and no `ui.domain` are emitted unless you set them.
+Observed emitted metadata for a bound tool: `tools/list` has `_meta.ui.resourceUri = "ui://views/product-card.html"` (also under the key `ui/resourceUri`) from `mcp-use dev`; from `mcp-use start` on 2.13.1 the URI is `ui://views/product-card.html?v=<16 hex build id>` in `tools/list`, `resources/list` and the tool result, the id changes with every build, and `resources/read` accepts the bare URI, any `?v=` and the 2.12 path-versioned `product-card-<id>.html` (S29). Compare URIs only as whole strings taken from the same server run; the resource has `_meta.ui.csp`, `prefersBorder`, `openai/widgetDescription` (from `view.description`) and `openai/ui.availableDisplayModes`. No `openai/outputTemplate` and no `ui.domain` are emitted unless you set them.
 
 ## Read the call in the view
 <!-- fixture: view-states -->
@@ -101,4 +101,4 @@ export default function Price() {
 - Observed: the resource text is a ~1.2 KB HTML shell that loads hashed JS/CSS from `<MCP_ASSETS_URL or server origin>/mcp/_mcp-use/views/<name>/assets/…`. Its URI does not change when the view changes (S11), so a host that caches by URI can serve a stale view. See `host-chatgpt` for the guidance.
 - Return concise `content` and typed `structuredContent`; keep large or private render data in `_meta`.
 
-Sources: M1, M2, S11, S16.
+Sources: M1, M2, S11, S16, S29.

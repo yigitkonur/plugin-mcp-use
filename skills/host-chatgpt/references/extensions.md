@@ -1,12 +1,12 @@
 # ChatGPT extensions in mcp-use
 
-Spec: OpenAI MCP extensions (O6) and Extensions overview (O2); mcp-use API from its 2.11.0 types. **Platform support is O6's Platform Support table (re-read 2026-10-25, S27; "Web" is the Work browser, classic ChatGPT is excluded): a snapshot to re-check, not a guarantee.** Use the `openai-docs` MCP server for current status.
+Spec: OpenAI MCP extensions (O6, unchanged since 2026-10-21 apart from image links, checked 2026-12-07, S29) and the "Plugin Extensions" overview (O2, same surfaces and platforms as before); mcp-use API from its 2.11.0 types. **Platform support is O6's Platform Support table (re-read 2026-10-25, S27; "Web" is the Work browser, classic ChatGPT is excluded): a snapshot to re-check, not a guarantee.** Use the `openai-docs` MCP server for current status.
 
 | Extension | What it does | mcp-use | Platforms (O6 table) |
 |---|---|---|---|
 | Global entrypoint | launches the app from ChatGPT's top-level launcher; the tool must accept `{}`; opens fullscreen | `view.entrypoints: [{ type: "global" }]` | all |
 | Thread entrypoint | launches in a conversation; accepts `{}`; one instance per thread | `{ type: "thread" }` | all |
-| File entrypoint | opens as the viewer for files with given extensions; the tool receives `{ file: { name, resourceUri, … } }`; `resourceUri` is opaque, intercepted by ChatGPT | `{ type: "file", extensions: [".csv"] }` (extensions start with ".") | desktop only |
+| File entrypoint | opens as the viewer for files with given extensions; the tool receives `{ file: { name, resourceUri, … } }`; `resourceUri` is opaque, intercepted by ChatGPT | `{ type: "file", extensions: [".csv"] }` (the spec writes extensions with a leading "."; O2's example omits it: use the dot) | desktop only |
 | Structured settings | native settings screen from a read tool and an update tool | `server.settings({...})` | all |
 | Deep links | `https://chatgpt.com/plugins/<plugin-id>/app/<tool-name>?path=<encoded-app-relative-url>`; the app reads it from `hostContext["openai/deepLink"]` | `useDeepLink()` → `{ url }` | not Android |
 | Composer @-mentions | search tool backing mentions in the composer | `server.mentions({...})` (mcp-use ≥ 2.9.0) | desktop, web; not mobile |
@@ -153,4 +153,4 @@ mcp-use normalizes older host `path`/`query` payloads to the same URL shape. Rou
 ## Platform caveats to tell the user
 File entrypoints are desktop only; mentions are desktop and web; WebMCP is desktop only; deep links are not on Android; forms need MRTR, work on desktop and web only; check O6's table for the asterisks before promising a surface.
 
-Sources: O2, O4, O6, M2, S26, S27.
+Sources: O2, O4, O6, M2, S26, S27, S29.

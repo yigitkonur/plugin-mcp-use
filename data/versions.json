@@ -1,20 +1,20 @@
 {
-  "as_of": "2026-11-02",
+  "as_of": "2026-12-07",
   "note": "known_good = the version the references, rules and examples were last verified against (a record, not a pin). Projects use latest by default; scripts/typecheck-fixtures.sh --latest checks the examples against npm latest. Ordering of this file does not matter.",
   "node": ">=22.22.2",
   "packages": {
     "mcp-use": {
-      "known_good": "2.12.2",
+      "known_good": "2.13.1",
       "floor": "2.8.0"
     },
     "@mcp-use/cli": {
-      "known_good": "4.5.5"
+      "known_good": "5.6.1"
     },
     "create-mcp-use-app": {
-      "known_good": "2.1.1"
+      "known_good": "2.1.2"
     },
     "@mcp-use/inspector": {
-      "known_good": "20.3.27"
+      "known_good": "20.4.1"
     },
     "@openai/apps-sdk-ui": {
       "known_good": "0.2.2"
@@ -32,7 +32,7 @@
       "known_good": "2.1.2"
     },
     "@mcp-use/client": {
-      "known_good": "2.4.5"
+      "known_good": "2.5.0"
     }
   }
 }
