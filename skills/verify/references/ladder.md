@@ -1,6 +1,6 @@
 # Verification ladder (rungs 1–4)
 
-Replace `<port>` with a free port (3000 by default; use another such as 3511 if 3000 is taken). Run commands from the project root. Verified against `@mcp-use/cli@4.5.0` and re-run on 4.5.2 (S27) and 4.5.5 (S28).
+Replace `<port>` with a free port (3000 by default; use another such as 3511 if 3000 is taken). Run commands from the project root. Verified against `@mcp-use/cli@4.5.0` and re-run on 4.5.2 (S27), 4.5.5 (S28) and 5.6.1 (S29: typecheck, build, start and dev on a fresh `mcp-apps` scaffold, then `mcp-use-probe`).
 
 ## Rung 1 — static (limit 3 minutes each)
 ```sh
@@ -22,8 +22,8 @@ Poll `.mcp-use-plugin/dev.log` until it contains `dev server ready` and `MCP end
 npx mcp-use client connect dev http://localhost:<port>/mcp
 npx mcp-use client dev tools list --json            # every tool, with annotations, inputSchema, outputSchema, _meta
 npx mcp-use client dev tools call <tool> key=value --json
-npx mcp-use client dev resources list               # views appear as ui://views/<name>.html
-npx mcp-use client dev resources read ui://views/<name>.html   # MIME text/html;profile=mcp-app, _meta.ui.csp
+npx mcp-use client dev resources list               # views appear as ui://views/<name>.html (dev) or ui://views/<name>.html?v=<build id> (start)
+npx mcp-use client dev resources read <uri from the list>      # MIME text/html;profile=mcp-app, _meta.ui.csp
 npx mcp-use client remove dev                       # cleanup
 ```
 Check and quote:
@@ -46,4 +46,4 @@ ChatGPT: `${CLAUDE_PLUGIN_ROOT}/skills/verify/references/chatgpt-dev-mode.md` (t
 ## Cleanup
 Stop the dev server, run `mcp-use client remove dev`, and leave `.mcp-use-plugin/` out of version control.
 
-Sources: M2, S16, S19, S22, S28.
+Sources: M2, S16, S19, S22, S28, S29.

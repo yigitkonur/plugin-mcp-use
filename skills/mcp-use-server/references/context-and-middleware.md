@@ -51,6 +51,7 @@ Patterns are `mcp:*` or one of `mcp:tools/call`, `mcp:tools/list`, `mcp:resource
 - `mcp:*` is pass-through: inspect, `await next()`, or throw. It cannot replace the result.
 - An exact method pattern may inspect `ctx.params`, call `next()`, and return a transformed result.
 - `ctx.method`, `ctx.params`, `ctx.state` (a `Map` for per-request data), `ctx.auth` (SDK `AuthInfo`) are available. Authorization that depends on mcp-use's typed `ctx.auth.permissions` belongs in the tool callback.
+- On `mcp:resources/read`, `ctx.view?.name` is the tool view being read (set by the server, not the client; since 2.12.3, `ran` on 2.13.1: `{"name":"my-view"}`). On a `mixedAuth` server hosts read views before sign-in, so the read can arrive with `ctx.auth` undefined: let view reads through before requiring `auth`. [types: middleware/mcp-middleware.d.ts]
 
 <!-- fixture: middleware -->
 ```ts
@@ -77,4 +78,4 @@ export default server;
 ## Observers (`server.on`)
 `server.on("mcp:tools/call:complete", handler)` observes after the response is prepared. Observers cannot change results; their errors are logged and ignored. Patterns also accept `tools/*`, `resources/*`, `prompts/*`.
 
-Sources: M1, M2.
+Sources: M1, M2, S29.

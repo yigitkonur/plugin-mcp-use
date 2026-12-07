@@ -58,7 +58,7 @@ export default server;
 `visibility?: "model" | "app"` is emitted as `_meta.ui.visibility: [value]` on `tools/list`. Omitted means the host default (the model may call it and the view may call it). `"app"` marks a helper that views call through `useCallTool` and that the host hides from the model. The server always lists every tool; hosts filter.
 
 ## Binding a view
-`view: { name: "product-card" }` links the tool to `views/product-card/view.tsx` and emits `_meta.ui.resourceUri` = `ui://views/product-card.html`. One view, one tool. See `${CLAUDE_PLUGIN_ROOT}/skills/mcp-apps/references/views.md`.
+`view: { name: "product-card" }` links the tool to `views/product-card/view.tsx` and emits `_meta.ui.resourceUri` = `ui://views/product-card.html` (a production build appends `?v=<build id>`; see views.md). One view, one tool. See `${CLAUDE_PLUGIN_ROOT}/skills/mcp-apps/references/views.md`.
 
 ## Result with structured data and a private `_meta`
 <!-- fixture: tool-meta-result -->
@@ -107,4 +107,4 @@ export const broken = server.tool(
 export default server;
 ```
 
-Sources: M1, M2, S20.
+Sources: M1, M2, S20, S29.

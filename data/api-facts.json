@@ -9,7 +9,8 @@
     "useSendSizeChanged", "useDeepLink", "useViewTheme", "useCallTool", "useDynamicTool", "useToolContext",
     "fromOpenAPI", "toNodeHandler", "createNextHandler", "withMcpUse", "mentions", "settings", "oauthProxy",
     "upstreamToken", "isBuilding", "completable", "notifyToolsChanged", "createJwtVerifier", "mixedAuth",
-    "securitySchemes", "ToolCancelledError", "ThemeProvider", "ViewControls", "oauthCustomProvider"
+    "securitySchemes", "ToolCancelledError", "ThemeProvider", "ViewControls", "oauthCustomProvider",
+    "EventsError", "EventDefinition", "resolveViewResourceUri"
   ],
   "deprecated": ["getHandler", "widget", "text", "object", "array", "error", "mix", "markdown", "html"]
 }

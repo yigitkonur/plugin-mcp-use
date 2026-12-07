@@ -1,21 +1,21 @@
 # Deploying an mcp-use server
 
-Verified for mcp-use 2.11.0 and `@mcp-use/cli` 4.5.0 on 2026-10-20 (S25). Evidence tags: `ran` = observed on a fixture copy built with `mcp-use build` and served with `mcp-use start`; `help` = the installed CLI's `--help`; `types` / `code` = installed package files; `docs` = a docs.mcp-use.com page; `existing` = another reference in this plugin. **Nothing here was deployed**: cloud, Docker and platform steps were not run (no account, no Docker), so those rows carry `docs` tags only. Deploying changes remote state: run `mcp-use deploy` only when the user asks.
+Verified for mcp-use 2.11.0 and `@mcp-use/cli` 4.5.0 on 2026-10-20 (S25); the self-hosted and security sections were re-observed on 2.13.1 where marked (S29), and the Manufact Cloud sections follow `@mcp-use/cli` 5.6.1's `--help` (S29), which replaced much of the 4.5 Cloud surface. Evidence tags: `ran` = observed on a fixture copy built with `mcp-use build` and served with `mcp-use start`; `help` = the installed CLI's `--help`; `types` / `code` = installed package files; `docs` = a docs.mcp-use.com page; `existing` = another reference in this plugin. **Nothing here was deployed**: cloud, Docker and platform steps were not run (no account, no Docker), so those rows carry `docs` tags only. Deploying changes remote state: run `mcp-use deploy` only when the user asks.
 
 ## Which target
 
 | Target | How | Evidence |
 |---|---|---|
 | Your own Node host or VM | `npx mcp-use build` then `npx mcp-use start --port <n> --host <h>` | [ran: build then start, probe answered tools/list 200] [help: mcp-use start --help] |
-| Docker, your own infrastructure | Dockerfile from the docs: `npm ci`, `npm run typecheck && npm run build`, then a runtime stage with `ENV HOST=0.0.0.0`, `ENV PORT=3000`, `CMD ["npm","start"]` | [docs: https://docs.mcp-use.com/v2/typescript/server/deployment/self-hosted.md] (image not built here) |
-| Manufact Cloud (hosted) | `npx mcp-use deploy`; `--no-github` uploads local source instead of using GitHub | [help: mcp-use deploy --help] [docs: https://docs.mcp-use.com/v2/typescript/server/deployment/mcp-use.md "Manufact deploys a GitHub-backed `mcp-use` server and provides its hosted MCP URL, deployments, logs, environment variables"] |
+| Docker, your own infrastructure | Dockerfile from the docs: `npm ci`, `npm run typecheck && npm run build`, then a runtime stage with `ENV HOST=0.0.0.0`, `ENV PORT=3000`, `CMD ["npm","start"]` | [docs: https://docs.mcp-use.com/typescript/server/deployment/self-hosted.md] (image not built here) |
+| Manufact Cloud (hosted) | `npx mcp-use deploy` (the current GitHub origin and branch); `--no-github` uploads local source; `--external-url <https-mcp-url>` registers an existing endpoint | [help: mcp-use deploy --help] [docs: https://docs.mcp-use.com/typescript/server/deployment/mcp-use.md, "Deploy MCP servers from GitHub, local source, or an existing URL"] |
 | Google Cloud Run | container running `npm start`, deployed with `gcloud run deploy ... --no-allow-unauthenticated` | [docs: https://docs.mcp-use.com/typescript/server/deployment/google.md "Use the `--no-allow-unauthenticated` flag to require authentication."] (not run) |
 | Supabase Edge Functions | function forwards to `server.fetch`; views bundled with Supabase `static_files` | [docs: https://docs.mcp-use.com/typescript/server/deployment/supabase.md "without Docker, a Storage bucket, project configuration mutation"] (not run) |
 | Next.js app | `withMcpUse()` plus `createNextHandler()` | [existing: advanced.md] |
 | Existing Node `http`/Express app | `toNodeHandler(server)` from `mcp-use/node` | [existing: advanced.md] |
 | Any host that calls a Web fetch handler | `await server.fetch(new Request(url))` returns a `Response`, no listener involved | [ran: node script, `server.fetch(...)` -> status 200/403] |
 
-Not covered because they were not verifiable here: Vercel Functions, Cloudflare Workers, Deno Deploy, Bun, Hono, Railway. Treat them as the `server.fetch` row and check the host's own docs. [docs: https://docs.mcp-use.com/v2/typescript/server/deployment/vercel.md returns 404]
+Not covered because they were not verifiable here: Vercel Functions, Cloudflare Workers, Deno Deploy, Bun, Hono, Railway. Treat them as the `server.fetch` row and check the host's own docs. [docs: https://docs.mcp-use.com/typescript/server/deployment/vercel.md returns 404]
 
 Rules that decide the target:
 - `mcp-use start` needs the built entry to `export default` the `MCPServer` (an object with `listen()`); otherwise it stops with "The default export of ... is not an MCPServer: it has no listen() method." [code: cli dist]
@@ -35,20 +35,21 @@ Rules that decide the target:
 8. Errors do not leak: a tool that throws returns HTTP 200 with `isError:true` and the raw message, so catch and return a generic message. Proof: call the tool and read the text. [ran: thrown `db password=hunter2 failed at /srv/app/db.ts` came back verbatim]
 9. Host/Origin/CORS policy is set and probed, see Security hardening. [ran: probe matrix]
 10. Health route exists if the platform needs one: add `server.get("/health", (c) => c.json({ ok: true }))`; mcp-use has no built-in health path (`/health`, `/healthz`, `/ready`, `/livez` and `/` were 404 without it). [ran] [code: no "/health" string in mcp-use dist]
-11. Secrets are not in git: the generated template ignores `.env`, `.env.local`, `.env.*.local` and `.mcp-use/`. [ran: `cat .gitignore` in the f13 copy]
+11. Secrets are not in git: the generated template ignores `.env`, `.env.local`, `.env.*.local` and `.mcp-use/`. [ran: `cat .gitignore` in the f13 copy] It does not ignore `.manufact/` (the Cloud link, no secrets); `mcp-use link` adds that line itself. [ran: `.gitignore` of a 2.1.2 `mcp-apps` scaffold] [help: mcp-use link --help]
 12. Cloud deploy only: `git remote get-url origin`, `git branch --show-current`, `git status --short`; push the branch; the Manufact GitHub App must have access. [docs: deployment/mcp-use.md "Push the branch you intend to deploy."]
-13. After a cloud deploy, do not trust the public URL until the deployment succeeded: `npx mcp-use deployments get <id>` and `npx mcp-use deployments logs <id> --build --follow`. `deploy` starts a deployment and does not wait for the build. [docs: deployment/mcp-use.md] [help: mcp-use deployments logs --help]
+13. After a cloud deploy, do not trust the public URL until the deployment is running. `deploy` now waits for that by default and prints the MCP URL, deployment id and dashboard URL; with `--no-wait` it returns the id at once, then `npx mcp-use deployments get <id>` and `npx mcp-use logs <id> --build --follow`. `npx mcp-use checklist run --fail-on failed` runs the publishing checks. [docs: deployment/mcp-use.md] [help: mcp-use deploy, logs, checklist run --help]
 14. A view renders from the public URL: `npx mcp-use screenshot --mcp <url> --tool <name> --output out.png` (needs `@mcp-use/client` and Chrome). [help: top-level command list] [existing: cli.md]
 
-### Cloud deploy flags (Manufact)
-- `mcp-use deploy [path] --org --name --branch --root-dir --region --env KEY=VALUE --env-file --build-command --start-command --dockerfile --watch-paths --wait-for-ci --no-github --new --open -y/--yes --json`. [help: mcp-use deploy --help]
-- `--json` never prompts and does not authorize mutations: use `--json --yes` (GitHub) or `--json --no-github` (upload). `--open` cannot be combined with `--json`. `--new` needs `--yes` when non-interactive. `--watch-paths` and `--wait-for-ci` are GitHub-only. [help: mcp-use deploy --help]
-- The managed upload is capped at 80 MB compressed and excludes `.git`, dependencies, build output, `.mcp-use`, `.env*`, caches, coverage, OS metadata, symlinks and anything matched by the root `.gitignore` (nested ones are not read). [help: mcp-use deploy --help] [code: cli dist `80*1024*1024`]
-- The first deploy writes `.mcp-use/cloud/link.json`, which later deploys reuse; `--new` ignores it. The template `.gitignore` ignores `.mcp-use/`. [code: cli dist] [docs: deployment/mcp-use.md "the only project-local cloud linkage"] [ran: .gitignore]
-- Flags also apply when redeploying a linked server: `--name`, `--branch`, `--region`, `--root-dir`, `--build-command`, `--start-command`, `--dockerfile` update its configuration and `--env`/`--env-file` write production variables (or preview variables with `--branch`). [docs: deployment/mcp-use.md]
-- Server settings without deploying: `mcp-use servers list|get|update|delete` and `mcp-use servers env list|set|unset <server> [KEY=VALUE]` (`env set` has `--secret`). [help: mcp-use servers --help] [code: cli dist]
-- Sign-in: `mcp-use login --api-key <key> --org <org>` or `--device-code <code>`; `MCP_USE_API_KEY` is read by `login` when neither is passed and by the other cloud commands before the stored key. Credentials live in `~/.mcp-use/config.json`. [help: mcp-use login --help] [code: cli dist, dist]
-- Account commands: `whoami`, `org list|current|use <id-or-slug>` (no `switch`), `logout --yes`. [help: mcp-use org --help, logout --help]
+### Cloud deploy flags (Manufact, `@mcp-use/cli` 5.6.1)
+`--help` read on 5.6.1; nothing was deployed. The 4.5 layout differed: `deployments logs` is now `logs`, `deployments delete` is `deployments rm`, `servers env …` is the top-level `env …`, `servers delete` is `servers rm`, credentials moved to `~/.manufact/auth.json` and the project link to `.manufact/project.json`.
+- `mcp-use deploy [path] --org --server --new --name --branch --root-dir --env KEY=VALUE --env-file --build-command --start-command --dockerfile --region --watch-paths --wait-for-ci --no-wait --open -y/--yes --json`, plus the source modes `--no-github` and `--external-url <url>`. `--region` is one of AUTO, US, EU, APAC, GLOBAL. [help: mcp-use deploy --help]
+- Sources: GitHub is the default (current origin and branch); `--no-github` uploads local source without requiring Git; `--external-url` registers an already hosted HTTPS MCP endpoint after verifying MCP on it, and cannot be combined with source, build or environment options. `--yes` authorizes Git repository creation, commits and pushes; `--json` emits one result and never prompts. [help: mcp-use deploy --help]
+- Uploads omit local credentials, `.env` files, dependencies, build output, caches and symbolic links. The 4.5 help also named an 80 MB compressed cap and the root `.gitignore`; 5.6.1's help does not repeat them. [help: mcp-use deploy --help]
+- The link lives in `.manufact/project.json` (4.5 wrote `.mcp-use/cloud/link.json`); `mcp-use link [--server s] [--org o]` writes it and adds `.manufact/` to `.gitignore`, `unlink` removes it, `--new` ignores it, and `MANUFACT_SERVER` / `MANUFACT_ORG` override it. [help: mcp-use link --help]
+- `--env` / `--env-file` write production values when the deployed branch is the saved production branch and preview overrides otherwise. [help: mcp-use deploy --help]
+- Server settings without deploying: `mcp-use servers list|get|update|rm`, `mcp-use deployments list|get|restart|promote|stop|rm`, `mcp-use env list|set|push|rm` (`env set --sensitive` reads one secret from stdin; values are never printed), `mcp-use logs [id] [--build] [--follow] [--since 5m]`, `domains`, `github`, `alerts`, `evals`, `checklist run|list|get|cancel`, `analytics catalog|query`, `events subscriptions`. Each takes `--json`; the destructive ones need `--yes`. [help: each command's --help]
+- Sign-in: `mcp-use login` shows a code and opens the browser; headless or with `--json` it prints the code, and `mcp-use login --device-code <code>` finishes after approval; `--api-key <key>` also works. The key is stored in `~/.manufact/auth.json`; `MANUFACT_TOKEN` (then `MCP_USE_API_KEY`) overrides the stored key, which is how CI signs in. `logout --yes` revokes the key and deletes the file. [help: mcp-use login, logout --help] [code: cli dist]
+- Account commands: `whoami`, `org list|current|use|create|update|members|invites`. [help: mcp-use org --help]
 
 ## Environment variables
 
@@ -59,19 +60,21 @@ Rules that decide the target:
 | `NODE_ENV` | `mcp-use start` sets `production` if unset (never overrides). It does not change the log level | [ran: tool printed `NODE_ENV=production`] [code: cli dist; `resolveLogLevel`] |
 | `MCP_URL` | public origin of the server (scheme and host only). Used for view CSP `connectDomains`/`resourceDomains`; falls back to the request origin when unset. OAuth on `server.fetch` or a public host needs it (or a provider `resource`) | [ran: csp with and without it] [ran: OAuth `fetch` and `listen(0.0.0.0)` threw without it, worked with it] |
 | `MCP_ASSETS_URL` | origin (optionally with path) that hosts view assets. At build it rewrites `manifest.json` to absolute URLs and prints where to publish `views/` and `landing/` | [ran: build with `https://cdn.example.com/mcp-assets`] |
-| `CSP_URLS` | adds the origin to connect, resource, frame and base-uri | [ran: all four lists contained it] [existing: ${CLAUDE_PLUGIN_ROOT}/skills/mcp-apps/references/csp.md] |
-| `CSP_CONNECT_DOMAINS`, `CSP_RESOURCE_DOMAINS`, `CSP_FRAME_DOMAINS`, `CSP_BASE_URI_DOMAINS` | per-category additions | [ran: `CSP_CONNECT_DOMAINS` changed only connectDomains] [code: strings in mcp-use dist] |
+| `CSP_URLS` | adds the origin to `connectDomains` and `resourceDomains` only (it filled all four lists before 2.12.2) | [ran on 2.13.1: `frameDomains` and `baseUriDomains` absent] [existing: ${CLAUDE_PLUGIN_ROOT}/skills/mcp-apps/references/csp.md] |
+| `CSP_CONNECT_DOMAINS`, `CSP_RESOURCE_DOMAINS`, `CSP_FRAME_DOMAINS`, `CSP_BASE_URI_DOMAINS` | per-category additions; the frame and base-uri lists are omitted from the view metadata when empty | [ran on 2.13.1: `CSP_CONNECT_DOMAINS` changed only connectDomains; `CSP_FRAME_DOMAINS` and `CSP_BASE_URI_DOMAINS` each appeared alone] [code: strings in mcp-use dist] |
 | `MCP_USE_LOG_LEVEL` | `info`, `debug` or `trace`; overrides `logging.level`; default `info` | [code: `resolveLogLevel`] [types: logging.d.ts] [existing: config-and-lifecycle.md] |
-| `MCP_USE_ANONYMIZED_TELEMETRY` | the value `false` disables mcp-use telemetry (the sampled `landing.viewed` event seen in the 2.11.3 canary is not in 2.12.2, S28) | [code: mcp-use dist `env("MCP_USE_ANONYMIZED_TELEMETRY")==="false"`] |
+| `MCP_USE_ANONYMIZED_TELEMETRY` | the value `false` disables mcp-use telemetry; the CLI's anonymous command-usage events (5.1.0 on) are also disabled by `DO_NOT_TRACK=1` | [code: mcp-use dist `env("MCP_USE_ANONYMIZED_TELEMETRY")==="false"`; cli 5.6.1 dist] [docs: changelog 2.12.4] |
 | `MCP_USE_OAUTH_<PROVIDER>_*` | provider settings, e.g. `MCP_USE_OAUTH_CLERK_FRONTEND_API_URL`, `MCP_USE_OAUTH_AUTH0_DOMAIN`, `MCP_USE_OAUTH_AUTH0_AUDIENCE`, `MCP_USE_OAUTH_SUPABASE_URL`, `MCP_USE_OAUTH_KEYCLOAK_REALM`. Not `CLERK_SECRET_KEY`-style names | [types: oauth/clerk.d.ts, oauth/auth0.d.ts `@defaultValue`] [code: mcp-use dist/oauth] |
 | `MCP_USE_OAUTH_SECRET` | secret for `oauthProxy` (32+ characters; array to rotate). Required outside a localhost `listen()` | [types: oauth/proxy/index.d.ts] |
 | `MCP_USE_OAUTH_DEBUG` | verbose OAuth logging | [code: mcp-use dist `process.env.MCP_USE_OAUTH_DEBUG`] |
-| `MCP_USE_API_KEY` | cloud API key for the CLI (CI) | [code: cli dist, dist] |
+| `MANUFACT_TOKEN`, `MCP_USE_API_KEY` | cloud API key for the CLI (CI); the first set wins and overrides the stored login | [help: mcp-use login --help] [code: cli 5.6.1 dist] |
+| `MANUFACT_SERVER`, `MANUFACT_ORG` | server and organization the Cloud commands act on instead of the project link | [help: mcp-use link --help] |
+| `MCP_USE_EVENTS_INSECURE` | `1` lets MCP Events accept `http:` and private webhook callbacks; `mcp-use dev` sets it unless `.env` does. Never in production | [docs: changelog 2.13.1] [existing: events.md] |
 | `MCP_USE_CLOUD_API_URL`, `MCP_API_URL` | cloud API base; first wins; default `https://cloud.manufact.com/api/v1` | [code: cli dist] |
 | `MCP_USE_CLOUD_WEB_URL` | cloud web base, default `https://manufact.com` | [code: cli dist] |
 | `MANUFACT_CHAT_URL` | chat endpoint passed to the Inspector when `start --with-inspector` | [code: cli dist] |
 
-App secrets and database URLs are plain `process.env` values read in your code; the platform (container env, `mcp-use deploy --env`, `mcp-use servers env set`) supplies them. [help: mcp-use deploy --help] There is no `LOG_LEVEL` switch. [code: no such string in dist]
+App secrets and database URLs are plain `process.env` values read in your code; the platform (container env, `mcp-use deploy --env`, `mcp-use env set`) supplies them. [help: mcp-use deploy, env set --help] There is no `LOG_LEVEL` switch. [code: no such string in dist]
 
 ## Security hardening
 
@@ -105,7 +108,7 @@ Auth and secrets
 - Anything in a tool result, including `structuredContent` and `_meta`, is sent to the client in plain form, and a thrown error message is returned unredacted. Keep secrets and stack paths out of both. [ran: boom tool]
 - `mcp-use start` does not mount the Inspector unless `--with-inspector` is passed (`/mcp/inspector` 404 without, 200 with); do not pass it on a public listener. [ran]
 - `mcp-use dev --tunnel` / `start --tunnel` publish a local server on a public URL; do not use with real data. [existing: cli.md] [help: mcp-use start --help]
-- Telemetry can be turned off with `MCP_USE_ANONYMIZED_TELEMETRY=false`. [code]
+- Telemetry can be turned off with `MCP_USE_ANONYMIZED_TELEMETRY=false` (CLI usage events also with `DO_NOT_TRACK=1`). [code]
 
 Safe production skeleton (verified option names):
 <!-- fixture: deploy-skeleton -->
@@ -133,4 +136,4 @@ export default server;
 - `requestState` is not storage; verify it with a codec if it affects authorization. [existing: elicitation.md, context-and-middleware.md]
 - Request timing: wrap with `server.use("mcp:*", ...)`; observers via `server.on("mcp:tools/call:complete", (ctx, result) => ...)` cannot change results. [existing: context-and-middleware.md]
 
-Sources: M2, S24, S25, S27, S28.
+Sources: M2, S24, S25, S27, S28, S29.

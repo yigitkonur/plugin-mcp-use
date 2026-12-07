@@ -1,6 +1,6 @@
 {
   "host": "chatgpt",
-  "as_of": "2026-10-20",
+  "as_of": "2026-12-07",
   "items": [
     {
       "id": "CG-T01",
@@ -33,11 +33,11 @@
       "static_rules": [],
       "probe_rules": [],
       "source": "O4",
-      "judge": "Read each tool; flag create/update/delete/send/cancel verbs with readOnlyHint true."
+      "judge": "Read each tool; flag create/update/delete/send/cancel verbs, persisting artifacts, queueing or starting jobs and posting, emailing or uploading with readOnlyHint true."
     },
     {
       "id": "CG-T03",
-      "title": "destructiveHint is true for deletion, overwrite, cancel or irreversible send",
+      "title": "destructiveHint is true for deletion, overwrite, cancel, access revocation or irreversible send or transaction",
       "methods": [
         "manual"
       ],
@@ -47,7 +47,7 @@
       "static_rules": [],
       "probe_rules": [],
       "source": "O4",
-      "judge": "Tools that may delete or overwrite user data need destructiveHint true so the host asks for approval."
+      "judge": "Tools that may delete or overwrite user data, cancel, revoke access or make irreversible sends or transactions need destructiveHint true, even in only some modes or through default parameters; being undoable does not by itself allow false (O4, O10)."
     },
     {
       "id": "CG-T04",
@@ -175,6 +175,22 @@
       "judge": "Needs --calls so the probe invokes the tool."
     },
     {
+      "id": "CG-T12",
+      "title": "Every openai/fileParams field resolves to an object declaring download_url, file_id, mime_type and file_name and requiring only download_url and file_id",
+      "methods": [
+        "probe"
+      ],
+      "severity": "error",
+      "fix_mode": "manual",
+      "submission_only": false,
+      "static_rules": [],
+      "probe_rules": [
+        "CG-T12"
+      ],
+      "source": "O5",
+      "judge": "Scan Tools and submission reject other shapes; ChatGPT always sends download_url and file_id and may omit the other two."
+    },
+    {
       "id": "CG-R01",
       "title": "UI resource MIME type is text/html;profile=mcp-app",
       "methods": [
@@ -206,7 +222,7 @@
     },
     {
       "id": "CG-R03",
-      "title": "Resource _meta.ui.domain is set and unique per plugin",
+      "title": "Resource _meta.ui.domain is set (the app's own domain; it no longer selects the widget sandbox subdomain)",
       "methods": [
         "static",
         "probe"
@@ -221,7 +237,7 @@
         "CG-R03"
       ],
       "source": "O5",
-      "judge": "Error only when submitting (probe --submit)."
+      "judge": "Error only when submitting (probe --submit). Never set it to a generated sandbox origin; the widget-origin migration is CG-R09."
     },
     {
       "id": "CG-R04",
@@ -269,7 +285,7 @@
       "static_rules": [],
       "probe_rules": [],
       "source": "O1",
-      "judge": "mcp-use's URI follows the view directory name and does not change on rebuild (S11); rename the directory or reconnect the connector."
+      "judge": "mcp-use's dev URI follows the view directory name and does not change on rebuild (S11); from 2.13.1 a production build appends ?v=<build id> that changes every build (S29, not tested in ChatGPT). Rename the directory or reconnect the connector for a breaking change; ChatGPT may serve cached contents of an unchanged URI for up to an hour (O10)."
     },
     {
       "id": "CG-R07",
@@ -304,6 +320,23 @@
       ],
       "source": "O5",
       "judge": "mcp-use copies view.description."
+    },
+    {
+      "id": "CG-R09",
+      "title": "No hard-coded widget sandbox origin; CORS, frame-ancestors and browser storage survive the move to generated widget origins",
+      "methods": [
+        "static",
+        "manual"
+      ],
+      "severity": "advisory",
+      "fix_mode": "manual",
+      "submission_only": false,
+      "static_rules": [
+        "CG-R09"
+      ],
+      "probe_rules": [],
+      "source": "S29",
+      "judge": "Remote MCP apps only (announced deadline 15 December). Compute the generated origin from the exact MCP server URL (SHA-256 of the UTF-8 URL, first 32 hex, prefix mcp-endpoint-) or read data-mcp-app-origin-generated, then check that API CORS allowlists and embedded pages' frame-ancestors headers allow it alongside the old origin, that no code compares against a sandbox origin, and that the view starts with empty browser storage. Skip when the app has no widget UI."
     },
     {
       "id": "CG-U01",
@@ -605,7 +638,7 @@
     },
     {
       "id": "CG-A04",
-      "title": "No credential-collecting inputs or settings (API keys, passwords, one-time codes)",
+      "title": "No credential-collecting inputs or settings (API keys, passwords, one-time codes) and no other restricted data",
       "methods": [
         "static",
         "manual"
@@ -618,7 +651,7 @@
       ],
       "probe_rules": [],
       "source": "O4",
-      "judge": "After the static pass, read server.settings fields, view inputs and tool input schemas for fields that collect API keys, passwords or one-time codes under names or input types the regex does not match."
+      "judge": "After the static pass, read server.settings fields, view inputs and tool input schemas for fields that collect API keys, passwords or one-time codes under names or input types the regex does not match. Restricted data also covers card data (PCI DSS), protected health information and government identifiers (O4): flag inputs that collect them."
     },
     {
       "id": "CG-X01",

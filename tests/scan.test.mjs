@@ -199,3 +199,21 @@ test("CG-U20 flags alert/confirm/prompt and navigator.clipboard in a view", () =
 test("CG-U20 leaves lookalikes alone", () => {
   assert.equal(cgU20('const myAlert = (s: string) => s; export const x = myAlert("a"); const cfg = { alert: 1, prompt: 2 }; void cfg.prompt;\n').length, 0);
 });
+
+// ---- CG-R09: a hard-coded widget sandbox origin breaks when ChatGPT moves to generated origins (S29) --------
+const cgR09 = (body) => {
+  const d = toolProject("{ readOnlyHint: true, destructiveHint: false, openWorldHint: false }");
+  writeFileSync(join(d, "cors.ts"), body);
+  return runScan(d, ["--host", "chatgpt"]).out.result.findings.filter((x) => x.rule_id === "CG-R09");
+};
+
+test("CG-R09 flags a hard-coded old, generated or bare widget sandbox origin", () => {
+  assert.equal(cgR09('export const origins = ["https://example-com.web-sandbox.oaiusercontent.com"];\n').length, 1);
+  assert.equal(cgR09('export const o = "https://mcp-endpoint-c3d80a4ed901ee05b21755a88273b4a4.web-sandbox.oaiusercontent.com";\n').length, 1);
+  assert.equal(cgR09('export const o = "https://web-sandbox.oaiusercontent.com";\n').length, 1);
+});
+
+test("CG-R09 leaves other origins and a computed widget origin alone", () => {
+  assert.equal(cgR09('export const origins = ["https://chatgpt.com", "https://oaiusercontent.com", "https://cdn.example.com"];\n').length, 0);
+  assert.equal(cgR09('export const o = `https://mcp-endpoint-${hash}.example.net`;\n').length, 0);
+});

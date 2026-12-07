@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-11-02",
+  "as_of": "2026-12-07",
   "note": "Every rule and reference cites an id from this file. URLs are the origin of the claim; no vendor text is copied into this repository.",
   "sources": {
     "M1": {
@@ -168,6 +168,14 @@
     "O12": {
       "title": "OpenAI: Submit your Claude Code plugin to OpenAI",
       "url": "https://developers.openai.com/plugins/guides/submit-claude-plugin"
+    },
+    "S29": {
+      "title": "Spike S29: upstream changes 2026-11-02 to 2026-12-07 (mcp-use 2.13.1 build-versioned view URIs, CSP_URLS scope, MCP Events; cli 5.6.1 Manufact Cloud commands; client 2.5.0; vendor pages)",
+      "url": "spikes/S29-upstream-2026-12-07.md"
+    },
+    "O13": {
+      "title": "OpenAI: Migrate to generated widget origins (widget iframe origin derived from the MCP server URL; deadline 15 December)",
+      "url": "https://developers.openai.com/plugins/guides/widget-origin-migration"
     }
   }
 }
