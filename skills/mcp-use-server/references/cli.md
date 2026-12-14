@@ -1,6 +1,6 @@
 # `mcp-use` CLI
 
-Verified against `@mcp-use/cli@4.5.0` (2026-10-20), re-checked on 4.5.2 and 4.5.5 (S27, S28) and on **5.6.1** (2026-12-07, S29): `--help` of every command was diffed between 4.5.5 and 5.6.1. `dev`, `build`, `start`, `typecheck`, `client` and `screenshot` print identical help in both, and a fresh `mcp-apps` scaffold ran through typecheck, build, start and dev on 5.6.1. What 5 changed is the Cloud half (below). `mcp-use --version` prints the resolved `mcp-use` package version, not the CLI's; there is no `generate-types` command (`typecheck` refreshes `mcp-env.d.ts`). The CLI is installed by `mcp-use`, so `npx mcp-use <command>` works in any project. Boolean flags take no value (`--tunnel`, never `--tunnel=false`; the CLI answers `--tunnel does not take a value`, exit 2).
+Verified against `@mcp-use/cli@4.5.0` (2026-10-20), re-checked on 4.5.2 and 4.5.5 (S27, S28), on **5.6.1** (2026-12-07, S29: `--help` of every command was diffed between 4.5.5 and 5.6.1) and on **5.6.3** (2026-12-14, S30: all 25 commands' `--help` byte-identical to 5.6.1; a fresh `lane-payments` and `mcp-apps` scaffold passed typecheck and build). `dev`, `build`, `start`, `typecheck`, `client` and `screenshot` print identical help in both, and a fresh `mcp-apps` scaffold ran through typecheck, build, start and dev on 5.6.1. What 5 changed is the Cloud half (below). `mcp-use --version` prints the resolved `mcp-use` package version, not the CLI's; there is no `generate-types` command (`typecheck` refreshes `mcp-env.d.ts`). The CLI is installed by `mcp-use`, so `npx mcp-use <command>` works in any project. Boolean flags take no value (`--tunnel`, never `--tunnel=false`; the CLI answers `--tunnel does not take a value`, exit 2).
 
 | Command | Use |
 |---|---|
@@ -20,10 +20,10 @@ Verified against `@mcp-use/cli@4.5.0` (2026-10-20), re-checked on 4.5.2 and 4.5.
 - A view that paints no background looks black with dark text in the light-theme PNG (the capture host's backdrop shows through). Judge light-mode contrast only for views that paint their own surface.
 - Default screenshot width is 768 px (an inline ChatGPT card).
 - `mcp-use dev --tunnel` opens a public URL (`https://<name>.tunnel.mcp-use.run/mcp`) to your local server. Do not use it with real credentials or data. The Inspector is not reachable through it (`/mcp/inspector` → 404, verified, S7).
-- `create-mcp-use-app` is a separate package: `npx create-mcp-use-app@latest <name> --template mcp-server|mcp-apps|blank [--npm|--pnpm|--bun] [--install|--no-install] [--skills|--no-skills] [--sdk-version <v>]`. Since 2.1.2 it rejects unknown options, extra project names and invalid names before creating files. `--skills` copies the official `mcp-apps-builder` skill into `.claude/skills`, `.agents/skills` and `.cursor/skills`.
+- `create-mcp-use-app` is a separate package: `npx create-mcp-use-app@latest <name> --template mcp-server|mcp-apps|blank|lane-payments [--npm|--pnpm|--bun] [--install|--no-install] [--skills|--no-skills] [--sdk-version <v>]`. Since 2.1.2 it rejects unknown options, extra project names and invalid names before creating files. `lane-payments` (2.2.0) is the paid-tool template (`${CLAUDE_PLUGIN_ROOT}/skills/new/references/templates.md`); `/mcp-use:new` does not offer it. `--skills` copies the official `mcp-apps-builder` skill into `.claude/skills`, `.agents/skills` and `.cursor/skills`.
 
 ## Two layers of verification
 1. Protocol: tools, resources, prompts and skills through `mcp-use client` (or `mcpc`). Exit codes and JSON, no model involved.
 2. Model: does an LLM pick the right tool and does the view render? That needs a host (Inspector chat, ChatGPT developer mode, Archestra). `/mcp-use:verify` walks both.
 
-Sources: M1, S16, S7, S27, S28, S29.
+Sources: M1, S16, S7, S27, S28, S29, S30.

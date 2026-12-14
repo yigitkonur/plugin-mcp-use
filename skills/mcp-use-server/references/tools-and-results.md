@@ -45,7 +45,7 @@ export default server;
 - **Annotations.** Always set `readOnlyHint`, `destructiveHint` and `openWorldHint` explicitly. `idempotentHint` is optional. ChatGPT review requires the first three as explicit booleans (OpenAI plugin guidelines, O4). `openWorldHint: true` means the tool reaches systems outside the user's own data (the web, third-party APIs).
 - **Description.** Say what the tool does, what it changes, and when not to use it. Side effects belong here, not only in annotations.
 - **`outputSchema` is typed.** When it is set, the callback must return `structuredContent` that matches it, or `{ isError: true, ... }` (`ToolResult` in `tools.d.ts`). A tool with a `view` must have one.
-- **Channels.** `content` is a short text for the model. `structuredContent` is the typed payload (model and view). Result `_meta` is for the view only and never reaches the model. Do not duplicate the whole payload as JSON inside `content`.
+- **Channels.** `content` is a short text for the model. `structuredContent` is the typed payload (model and view). Result `_meta` is for the view only and never reaches the model. Do not duplicate the whole payload as JSON inside `content`. A result with `structuredContent` and no `content` is served with a text block holding that JSON (mcp-use 2.13.2 and later, on the bundled official SDK 2.5.0; `ran` on 2.13.3, S30), and `content: []` stays empty; write the short summary yourself so the model reads prose, not JSON.
 - **Failures.** Expected problems (not found, refused input) return `isError: true` with explanatory `content`. Throw only for unexpected failures.
 - **Helpers.** `text()`, `object()`, `array()`, `error()`, `mix()`, `widget()` and the others (`markdown`, `html`, `xml`, `css`, `javascript`, `image`, `audio`, `binary`, `resource`) are `@deprecated` in 2.11.0. Return raw envelopes. `widget()` is deprecated too (use `view:` on the tool and return `structuredContent`).
 - **Names.** Tool names are the wire id (`lookup-inventory`). `export const lookupInventory` is the TypeScript handle; views and `useCallTool` resolve tools by the wire name through `mcp-env.d.ts`.
@@ -107,4 +107,4 @@ export const broken = server.tool(
 export default server;
 ```
 
-Sources: M1, M2, S20, S29.
+Sources: M1, M2, S20, S29, S30.

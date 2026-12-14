@@ -17,7 +17,7 @@ The platform injects `window.archestra` into the page; never import or load an S
 | `context` | `{ appId, version }` |
 | `storage.user` / `storage.shared` | JSON key-value stores: private per viewer / one store for all viewers |
 | `files` | a per-viewer file store: `list, read, save, delete, onChange` |
-| `tools` | `list()` the assigned tools plus built-in file tools; `call(name, args)` |
+| `tools` | `list()` the assigned tools plus the built-in file tools and usage reports; `call(name, args)` |
 | `llm` | `complete(prompt, { system, jsonMode })`; `prompt` tagged template |
 | `ui` | `openLink(url)`, `requestDisplayMode("inline" \| "fullscreen")`, `updateModelContext(text)` |
 
@@ -34,7 +34,7 @@ Only these members exist. Anything else (`archestra.tool`, `archestra.storage.ge
 `list(query?)` up to 200 entries `{ id, ref, filename, mimeType, sizeBytes, createdAt }`; `read(filename | {id} | {filename})` resolves to a browser `File`; `save(filename, data, opts?)` takes a string, `Blob`, `ArrayBuffer` or typed array (`opts.overwrite: false`, `opts.mimeType`); `delete(...)`; `onChange(listener)` returns an unsubscribe function and carries no payload (call `list()` again; not every host sends it, so also list when a picker opens). A filename is a plain name of at most 256 characters with no `/`, `\` or leading dot (AD14). Use files for documents, storage for structured state.
 
 ## Tools
-`tools.list()` returns what the viewer may call; `tools.call(name, args)` takes the name exactly as listed (`github__list_issues`, AD09). Results resolve to the first of: `structuredContent`, `{ text, resources }` (file bodies in `resources[0].text`, or `dataUrl` for binary), JSON parsed from text, raw text, `{ media: [{ type, mimeType, dataUrl }] }` for image-only or audio-only (use `dataUrl` as the `src`), or `null`. Tools run as the viewer (personal, then team, then organization credentials); the app holds no tokens. When the viewer has not connected the server the call rejects `{ code: "auth_required", url }`: show the message with `url` as a link. Built-in `read_file` and `edit_file` can also be called here.
+`tools.list()` returns what the viewer may call; `tools.call(name, args)` takes the name exactly as listed (`github__list_issues`, AD09). Results resolve to the first of: `structuredContent`, `{ text, resources }` (file bodies in `resources[0].text`, or `dataUrl` for binary), JSON parsed from text, raw text, `{ media: [{ type, mimeType, dataUrl }] }` for image-only or audio-only (use `dataUrl` as the `src`), or `null`. Tools run as the viewer (personal, then team, then organization credentials); the app holds no tokens. When the viewer has not connected the server the call rejects `{ code: "auth_required", url }`: show the message with `url` as a link. Built-in `read_file` and `edit_file` can also be called here, and two built-in usage reports that need no assignment: `get_team_statistics` (requests, tokens and cost per team) and `get_llm_usage` (usage grouped by day, team, agent, person or model). They return what the viewer may see on the Costs page and reject for a viewer without access (S30).
 
 ## LLM and host UI
 `llm.complete` runs one completion as the viewer with the App Runtime LLM Agent's model (the app cannot choose); it cannot fetch anything. `prompt` takes up to 100,000 characters, `system` up to 10,000; `jsonMode` returns one JSON value you still parse. `ui.openLink` opens `http`/`https` in a new tab and is the only way to do so. `ui.updateModelContext` takes one short line; the model sees the first 500 characters and the latest call wins (AD12).
@@ -61,4 +61,4 @@ Errors carry `code`; invalid arguments throw a `TypeError` without one.
 | `llm_unavailable` | completion failed otherwise | show message |
 | `tool_error` | any other failure (value over 256 KB, missing file) | show message |
 
-Sources: A2, A3.
+Sources: A2, A3, S30.

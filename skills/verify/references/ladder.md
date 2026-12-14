@@ -1,6 +1,6 @@
 # Verification ladder (rungs 1–4)
 
-Replace `<port>` with a free port (3000 by default; use another such as 3511 if 3000 is taken). Run commands from the project root. Verified against `@mcp-use/cli@4.5.0` and re-run on 4.5.2 (S27), 4.5.5 (S28) and 5.6.1 (S29: typecheck, build, start and dev on a fresh `mcp-apps` scaffold, then `mcp-use-probe`).
+Replace `<port>` with a free port (3000 by default; use another such as 3511 if 3000 is taken). Run commands from the project root. Verified against `@mcp-use/cli@4.5.0` and re-run on 4.5.2 (S27), 4.5.5 (S28) 5.6.1 (S29: typecheck, build, start and dev on a fresh `mcp-apps` scaffold, then `mcp-use-probe`) and 5.6.3 (S30: typecheck, build, start and `mcp-use-probe --host stack` on a fresh `mcp-apps` scaffold from create-mcp-use-app 2.2.0: 0 findings; `tools/list` showed `ui://views/my-view.html?v=<16 hex>`).
 
 ## Rung 1 — static (limit 3 minutes each)
 ```sh
@@ -46,4 +46,4 @@ ChatGPT: `${CLAUDE_PLUGIN_ROOT}/skills/verify/references/chatgpt-dev-mode.md` (t
 ## Cleanup
 Stop the dev server, run `mcp-use client remove dev`, and leave `.mcp-use-plugin/` out of version control.
 
-Sources: M2, S16, S19, S22, S28, S29.
+Sources: M2, S16, S19, S22, S28, S29, S30.

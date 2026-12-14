@@ -18,6 +18,7 @@ For remote MCP apps registered with ChatGPT the widget iframe is moving from a s
 - **Embedded pages** need `frame-ancestors` (an HTTP header, not a `<meta>` tag) that allows the widget origin and `https://chatgpt.com`; `_meta.ui.csp.frameDomains` only controls what the widget may embed and does not touch it. Keep the old origin allowed during the transition.
 - **Browser storage** (`localStorage`, IndexedDB) under the old origin is not visible at the new one: start empty and reload state from the server.
 - **Do not** replace `_meta.ui.domain` with the generated origin, and do not hard-code either origin (rule CG-R09). If you later change the MCP server URL, allow its new origin first.
-- Find it with DevTools: the `data-mcp-app-origin-generated` attribute on the widget's host wrapper (outside the iframe) holds the full generated origin, and may differ from the iframe's active origin until the app migrates.
+- Find it with DevTools: the `data-mcp-app-origin-generated` attribute on the widget's host wrapper (outside the iframe; select the top-level ChatGPT page as the Console context, not the widget iframe) holds the full generated origin. It reports the destination, so it can differ from the iframe's active origin until the app migrates, and it can be absent: confirm migration by the running iframe's real origin, and compute the origin when the attribute is missing.
+- **Compute it from the exact configured MCP URL only.** Do not hash the host name, the website URL, the widget resource URI or a post-redirect URL. The same MCP URL gives the same origin for a development and a production registration. Keep the old origin allowed while both can occur, then retire it. (Re-read 2026-12-14, S30: the page is clearer, not different; the deadline is still "December 15" with no year.)
 
-Sources: O1, O4, O5, O11, O13, M2, S29.
+Sources: O1, O4, O5, O11, O13, M2, S29, S30.

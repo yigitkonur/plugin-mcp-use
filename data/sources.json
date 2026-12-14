@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-07",
+  "as_of": "2026-12-14",
   "note": "Every rule and reference cites an id from this file. URLs are the origin of the claim; no vendor text is copied into this repository.",
   "sources": {
     "M1": {
@@ -176,6 +176,10 @@
     "O13": {
       "title": "OpenAI: Migrate to generated widget origins (widget iframe origin derived from the MCP server URL; deadline 15 December)",
       "url": "https://developers.openai.com/plugins/guides/widget-origin-migration"
+    },
+    "S30": {
+      "title": "Spike S30: upstream changes 2026-12-07 to 2026-12-14 (mcp-use 2.13.3 on official SDK 2.5.0, create-mcp-use-app 2.2.0 lane-payments template, cli 5.6.3, OpenAI platform table and form/permission extensions, submission pages, widget-origin guide, Archestra usage-report tools)",
+      "url": "spikes/S30-upstream-2026-12-14.md"
     }
   }
 }

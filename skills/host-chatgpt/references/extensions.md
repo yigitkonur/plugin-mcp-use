@@ -1,20 +1,23 @@
 # ChatGPT extensions in mcp-use
 
-Spec: OpenAI MCP extensions (O6, unchanged since 2026-10-21 apart from image links, checked 2026-12-07, S29) and the "Plugin Extensions" overview (O2, same surfaces and platforms as before); mcp-use API from its 2.11.0 types. **Platform support is O6's Platform Support table (re-read 2026-10-25, S27; "Web" is the Work browser, classic ChatGPT is excluded): a snapshot to re-check, not a guarantee.** Use the `openai-docs` MCP server for current status.
+Spec: OpenAI MCP extensions (O6, re-read 2026-12-14, S30: the table now covers Desktop 26.1204 and ChatGPT 1.2026.335 on iOS and Android) and the "Plugin Extensions" overview (O2); mcp-use API from its 2.11.0 types, re-checked by grep of the 2.13.3 `dist` (S30). **Platform support is O6's Platform Support table ("Web" is hosted Work in the browser): a snapshot to re-check, not a guarantee.** Use the `openai-docs` MCP server for current status.
 
 | Extension | What it does | mcp-use | Platforms (O6 table) |
 |---|---|---|---|
 | Global entrypoint | launches the app from ChatGPT's top-level launcher; the tool must accept `{}`; opens fullscreen | `view.entrypoints: [{ type: "global" }]` | all |
 | Thread entrypoint | launches in a conversation; accepts `{}`; one instance per thread | `{ type: "thread" }` | all |
 | File entrypoint | opens as the viewer for files with given extensions; the tool receives `{ file: { name, resourceUri, … } }`; `resourceUri` is opaque, intercepted by ChatGPT | `{ type: "file", extensions: [".csv"] }` (the spec writes extensions with a leading "."; O2's example omits it: use the dot) | desktop only |
-| Structured settings | native settings screen from a read tool and an update tool | `server.settings({...})` | all |
-| Deep links | `https://chatgpt.com/plugins/<plugin-id>/app/<tool-name>?path=<encoded-app-relative-url>`; the app reads it from `hostContext["openai/deepLink"]` | `useDeepLink()` → `{ url }` | not Android |
-| Composer @-mentions | search tool backing mentions in the composer | `server.mentions({...})` (mcp-use ≥ 2.9.0) | desktop, web; not mobile |
-| Extended model context | `ui/update-model-context` extensions; each call replaces the app instance's prior context; no image content yet on web | `useModelContext()` (`${CLAUDE_PLUGIN_ROOT}/skills/mcp-apps/references/hooks.md`) | web*, iOS*, desktop, Android |
-| Extended forms | `OpenAIForm` through elicitation; OpenAI-registered servers need multi-round-trip requests (MRTR) | `inputRequired.elicit` (`${CLAUDE_PLUGIN_ROOT}/skills/mcp-use-server/references/elicitation.md`) | desktop; web*; no mobile |
-| Extended message sending | `ui/message` metadata; on mobile `send: false` (draft only) and `target: "new"` are supported (S27); iOS carries an asterisk in O6 | none in mcp-use (use `useSendFollowUp()` for the plain form) | all (iOS*) |
-| WebMCP | agents discover and call tools a view registers through `document.modelContext`. ChatGPT does **not** support the MCP Apps SDK's `App.registerTool()` | none | desktop only |
-| Plugin onboarding | `extensions["com.openai"].onboardingSkill` in the plugin manifest | n/a (plugin packaging) | all |
+| Structured settings | native settings screen from a read tool and an update tool; hosted settings on Desktop and Web show only property items, local Desktop, iOS and Android also show tool actions | `server.settings({...})` | all (Desktop and Web with an asterisk) |
+| Deep links | `https://chatgpt.com/plugins/<plugin-id>/app/<tool-name>?path=<encoded-app-relative-url>`; the app reads it from `hostContext["openai/deepLink"]` | `useDeepLink()` → `{ url }` | the spec's table no longer has a row: it names the `codex` scheme (Desktop) and `chatgpt` (iOS) and the web link, no Android scheme |
+| Composer @-mentions | search tool backing mentions in the composer | `server.mentions({...})` (mcp-use ≥ 2.9.0) | desktop, web; iOS and Android* (app resource search is unavailable in device-connected Codex Remote sessions) |
+| Extended model context | `ui/update-model-context` extensions; each call replaces the app instance's prior context; `openai/title` and `openai/description` on text, image and resource blocks (mobile does not show `openai/description`) | `useModelContext()` (`${CLAUDE_PLUGIN_ROOT}/skills/mcp-apps/references/hooks.md`) | all (mobile*) |
+| Extended forms | `OpenAIForm` through elicitation; OpenAI-registered servers need multi-round-trip requests (MRTR); web supports only explicit resource choices in hosted MCP App forms | `inputRequired.elicit` (`${CLAUDE_PLUGIN_ROOT}/skills/mcp-use-server/references/elicitation.md`) | desktop; web*; no mobile |
+| Extended message sending | `ui/message` metadata: `target` `"active"` or `"new"`, `send: false` (draft only; Desktop and Web reject the whole draft if any block is visible only to the assistant); same content blocks and presentation metadata as model context | none in mcp-use (use `useSendFollowUp()` for the plain form) | all (mobile*) |
+| WebMCP | agents discover and call tools a view registers through `document.modelContext`; the 2026-10-21 spec said ChatGPT does **not** support the MCP Apps SDK's `App.registerTool()`, the 2026-12-14 page no longer says it (do not rely on it either way) | none | desktop only |
+| Tab label | `document.title` overrides the tab title, a loading `<link rel="icon">` overrides the icon (default: tool title and tool or server icon) | write them in the view's HTML | desktop, web |
+| Extended sandbox permissions | `_meta["openai/ui"].permissions` `localNetwork` and `loopbackNetwork` (`{}`), next to standard `_meta.ui.permissions` (`camera`, `microphone`, `geolocation`, `clipboardWrite`); a loopback app also needs a matching `connectDomains` entry; users manage them under Device access | none in mcp-use: set the key on the view resource's `_meta` yourself | desktop only |
+| Occluding rects | `hostContext["openai/occludingRects"]`: CSS-pixel rectangles (`x`, `y`, `width`, `height`) covered by the floating composer, sent again through `ui/notifications/host-context-changed`; empty outside fullscreen; older hosts omit it | none in mcp-use (read `hostContext` yourself) | desktop, web |
+| Plugin onboarding | `extensions["com.openai"].onboardingSkill` in the plugin manifest (shown in the submission page, S30); the O6 spec no longer has a section or table row for it | n/a (plugin packaging) | not stated |
 
 The deep-link format is `?path=`, not `?route=`; the app-open scheme is `codex` on Desktop and `chatgpt` on iOS (the `?path=` web link is unchanged). Entrypoint tools are invoked without model-chosen arguments, and `visibility` is ignored when a tool is invoked as an entrypoint.
 
@@ -113,7 +116,7 @@ export default server;
 ```
 
 ## Mentions
-The search tool is read-only and visible to the app (mcp-use sets `ui.visibility` to `["app"]`). Arguments `{ query }`, result `{ items: ResourceLink[] }`. Observed on 2.11.0 (S26): the tool carries the **deprecated** form `_meta["openai/extensions"]["mentions/search"]: {}` and `initialize` advertises no `openai/mentions` capability; O6 says the old form keeps working while that capability is absent, so mentions work today but may need an mcp-use update when ChatGPT drops it.
+The search tool is read-only and visible to the app (mcp-use sets `ui.visibility` to `["app"]`). Arguments `{ query }`, result `{ items: ResourceLink[] }`. The capability form is `openai/mentions: { searchTool, searchHint? }` (`searchHint` names the kind of results, for example `"parts"`, new in the 2026-12 spec); mcp-use 2.13.3 emits neither key (grep of `dist`, S30). Observed on 2.11.0 (S26): the tool carries the **deprecated** form `_meta["openai/extensions"]["mentions/search"]: {}` and `initialize` advertises no `openai/mentions` capability; O6 says the old form keeps working while that capability is absent, so mentions work today but may need an mcp-use update when ChatGPT drops it.
 <!-- fixture: chatgpt-mentions -->
 ```ts
 import { MCPServer } from "mcp-use";
@@ -148,9 +151,16 @@ mcp-use normalizes older host `path`/`query` payloads to the same URL shape. Rou
 - **Groups in model context.** A content block in `ui/update-model-context` may carry `_meta["openai/group"] = { title }` (non-empty string); blocks without a usable title fall into the "Context" group. `useModelContext()` has no typed option for it: pass the block `_meta` through.
 - **Numeric answers.** Hosts submit `integer` and `number` form fields as JSON numbers. Collect an exact value (an id, a long number) with a `string` field plus `pattern`.
 - **Display modes.** If `_meta["openai/ui"]` is omitted entirely, ChatGPT uses legacy behavior and defaults to `inline`. `pip` is still not listed (CG-R07).
-- **Deprecated:** `x-openai-input` with `type: "file"` and `x-openai-preview`.
+- **Deprecated (per the 2026-10-21 revision):** `x-openai-input` with `type: "file"` and `x-openai-preview`. The 2026-12-14 page no longer lists them; resource options carry `_meta["openai/thumbnail"]` and `_meta["openai/preview"]: { target }` instead.
+
+## Added in the 2026-12 spec revision (S30; none of it is typed in mcp-use 2.13.3, pass it through the resource or request `_meta`)
+- **Form steps.** `x-openai-groups: [{ properties: [...] }]` on the requested schema splits a form into steps in array order (properties not in a group form a final step; invalid groups reject the form; a group must not contain the property named by `x-openai-accept-options-property`).
+- **Accept options.** `x-openai-accept-options-property` names a single-select enum property whose options become the accept actions (for example Allow once and Always allow); if that property is required its options replace the primary Accept button; an invalid reference rejects the form.
+- **Multi-select resource inputs** use `MultiSelectResourceInput` (`selection` `"explicit"` or `"implicit"`; single-select fields take no `selection`).
+- **Desktop file resources.** Read a file entrypoint's opaque `resourceUri` with the standard MCP resource methods and write with `openai/resources/write` only when the file was read with `writable`; file tool calls to a local server carry `_meta["openai/resource"]["path"]` (added by the host).
+- **Content presentation.** `_meta["openai/title"]` and `_meta["openai/description"]` on text, image and embedded resource blocks; serialized `structuredContent` text blocks should set `annotations.audience` to `["assistant"]`.
 
 ## Platform caveats to tell the user
-File entrypoints are desktop only; mentions are desktop and web; WebMCP is desktop only; deep links are not on Android; forms need MRTR, work on desktop and web only; check O6's table for the asterisks before promising a surface.
+File entrypoints, file resources, sandbox permissions and WebMCP are desktop only; mentions are desktop, web and (with limits) mobile; tab label and occluding rects are desktop and web; forms need MRTR and work on desktop and web only; check O6's table for the asterisks before promising a surface.
 
-Sources: O2, O4, O6, M2, S26, S27, S29.
+Sources: O2, O4, O6, M2, S26, S27, S29, S30.
