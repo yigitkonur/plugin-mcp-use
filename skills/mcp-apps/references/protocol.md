@@ -22,7 +22,12 @@ mcp-use implements the bridge for you: `useToolContext`, `useCallTool`, `useSend
 - Not emitted by default: `openai/outputTemplate`, `ui.domain`, `ui.permissions`.
 - Assets under `<basePath>/_mcp-use/views/<name>/…` and `public/` files under `<basePath>/_mcp-use/public/…`.
 
+Since 2.14.0 a server with views also advertises `capabilities.extensions["io.modelcontextprotocol/ui"] = {}` (`ran`, S31).
+
+## Newer in the standard than in mcp-use
+`@modelcontextprotocol/ext-apps` 2.1.0 and 2.2.0 added: `ui/set-view-state` with `hostContext.viewState`; tool `_meta.ui.entrypoints` (`global`, `thread`; the host calls the tool with `{}`); resource `_meta.ui.availableDisplayModes` and `preferredDisplayMode` (the `appCapabilities` field is deprecated); and a WebMCP bridge in `App` (`webMcpBridge`, on by default). mcp-use 2.14.0 depends on `ext-apps` 2.0.3 and emits none of these standard keys (its entrypoints and display modes use the `openai/ui` keys). Hand-written `ext-apps` views get them from the newer package, as far as the host supports them (not run here).
+
 ## Hosts
 The standard is portable; each host adds rules and extensions. ChatGPT: `${CLAUDE_PLUGIN_ROOT}/skills/host-chatgpt/SKILL.md`. Archestra's installed-server route is the same standard, and its Owned Apps are a different runtime (`${CLAUDE_PLUGIN_ROOT}/skills/host-archestra/SKILL.md`).
 
-Sources: M1, M2, O1, A3.
+Sources: M1, M2, O1, A3, S31.

@@ -11,10 +11,10 @@
 
 `blank`, `mcp-server`, `mcp-apps` and `lane-payments` all ship a `landing.tsx` (S27, S30).
 
-Every template: `package.json` pins `mcp-use` exactly, to **npm latest at scaffold time** (the scaffolder rewrites the template's `workspace:*`; 2.13.3 on 2026-12-14, whatever the scaffolder's own version is, S27, S28, S29, S30), `typescript ^7.0.2` and `@types/node ^22.20.0` as devDependencies (`mcp-server`, `mcp-apps` and `lane-payments` also `zod ^4.6.6`; `lane-payments` adds `react ^19.2.7`, `better-auth ^1.7.6`), `"type": "module"`, `engines.node >=22.22.2`, scripts `dev`, `build`, `start`, `deploy`, `typecheck`; `tsconfig.json`; generated `mcp-env.d.ts`; `.gitignore` (ignores `.mcp-use/`, `node_modules/`; not `.manufact/`, the Cloud project link, S29).
+Every template: `package.json` pins `mcp-use` exactly, to **npm latest at scaffold time** (the scaffolder rewrites the template's `workspace:*`; 2.14.0 on 2026-12-21, whatever the scaffolder's own version is, S27, S28, S29, S30, S31), `typescript ^7.0.2` and `@types/node ^22.20.0` as devDependencies (`mcp-server`, `mcp-apps` and `lane-payments` also `zod ^4.6.6`; `lane-payments` adds `react ^19.2.7`, `better-auth ^1.7.6`), `"type": "module"`, `engines.node >=22.22.2`, scripts `dev`, `build`, `start`, `deploy`, `typecheck`; `tsconfig.json`; generated `mcp-env.d.ts`; `.gitignore` (ignores `.mcp-use/`, `node_modules/`; not `.manufact/`, the Cloud project link, S29).
 
 With skills copied: `.claude/skills/mcp-apps-builder/`, `.agents/skills/mcp-apps-builder/`, `.cursor/skills/mcp-apps-builder/` (a 3.7 KB router plus seven short references). It tells the agent to treat installed types as the source of truth, which matches this plugin; both can coexist.
 
 Not installed by the template: `@mcp-use/client` (needed by `mcp-use client` and `mcp-use screenshot`) and `@openai/apps-sdk-ui` (ChatGPT styling).
 
-Sources: S13, S16, S27, S28, S29, S30.
+Sources: S13, S16, S27, S28, S29, S30, S31.

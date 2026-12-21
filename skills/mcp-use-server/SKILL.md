@@ -13,7 +13,7 @@ user-invocable: false
 2. The docs MCP servers this plugin ships. `mcp-use-docs` has `search_mcp_use` and `query_docs_filesystem_mcp_use`; `openai-docs` and `archestra-docs` cover the hosts. Never call a feedback tool (the mcp-use docs server has `submit_feedback`).
 3. The references below. If one disagrees with the installed types, the types win: say so, and fix the code to match the types.
 
-mcp-use moved from 2.8.2 to 2.13.3 in about two months. Do not trust memory for signatures. Use the latest release (`/mcp-use:upgrade` moves a project there); `data/versions.json` `known_good` is only the version these references were last verified against, not a pin.
+mcp-use moved from 2.8.2 to 2.14.0 in about two months. Do not trust memory for signatures. Use the latest release (`/mcp-use:upgrade` moves a project there); `data/versions.json` `known_good` is only the version these references were last verified against, not a pin.
 
 ## Invariants
 1. Import everything from `"mcp-use"`. The `mcp-use/server` subpath is gone (v1); other subpaths are `mcp-use/react`, `mcp-use/node`, `mcp-use/next`, `mcp-use/oauth/*`.
@@ -50,7 +50,7 @@ mcp-use moved from 2.8.2 to 2.13.3 in about two months. Do not trust memory for 
 | Something fails: exact error strings, status codes, symptom to fix | `references/troubleshooting.md` |
 | Production: hosts and targets, checklist, env vars, hardening, scaling | `references/deploy.md` |
 | Asking the user mid-tool (`inputRequired`) | `references/elicitation.md` |
-| OpenAPI, Next.js, Node bridge, proxy, notifications | `references/advanced.md` |
+| OpenAPI, Next.js, Node bridge, proxy, server extensions, notifications | `references/advanced.md` |
 | Serving skills from the server | `references/skills-over-mcp.md` |
 | Events clients subscribe to (`server.event()`, experimental) | `references/events.md` |
 | `mcp-use` CLI: dev, build, client, screenshot, deploy | `references/cli.md` |

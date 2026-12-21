@@ -1,6 +1,6 @@
 # `mcp-use` CLI
 
-Verified against `@mcp-use/cli@4.5.0` (2026-10-20), re-checked on 4.5.2 and 4.5.5 (S27, S28), on **5.6.1** (2026-12-07, S29: `--help` of every command was diffed between 4.5.5 and 5.6.1) and on **5.6.3** (2026-12-14, S30: all 25 commands' `--help` byte-identical to 5.6.1; a fresh `lane-payments` and `mcp-apps` scaffold passed typecheck and build). `dev`, `build`, `start`, `typecheck`, `client` and `screenshot` print identical help in both, and a fresh `mcp-apps` scaffold ran through typecheck, build, start and dev on 5.6.1. What 5 changed is the Cloud half (below). `mcp-use --version` prints the resolved `mcp-use` package version, not the CLI's; there is no `generate-types` command (`typecheck` refreshes `mcp-env.d.ts`). The CLI is installed by `mcp-use`, so `npx mcp-use <command>` works in any project. Boolean flags take no value (`--tunnel`, never `--tunnel=false`; the CLI answers `--tunnel does not take a value`, exit 2).
+Verified against `@mcp-use/cli@4.5.0` (2026-10-20), re-checked on 4.5.2 and 4.5.5 (S27, S28), on **5.6.1** (2026-12-07, S29: `--help` of every command was diffed between 4.5.5 and 5.6.1) and on **5.6.3** (2026-12-14, S30: all 25 commands' `--help` byte-identical to 5.6.1; a fresh `lane-payments` and `mcp-apps` scaffold passed typecheck and build). `dev`, `build`, `start`, `typecheck`, `client` and `screenshot` print identical help in both, and a fresh `mcp-apps` scaffold ran through typecheck, build, start and dev on 5.6.1. **5.7.0** (2026-12-21, S31) prints the same `--help` as 5.6.3 for every command. What 5 changed is the Cloud half (below). `mcp-use --version` prints the resolved `mcp-use` package version, not the CLI's; there is no `generate-types` command (`typecheck` refreshes `mcp-env.d.ts`). The CLI is installed by `mcp-use`, so `npx mcp-use <command>` works in any project. Boolean flags take no value (`--tunnel`, never `--tunnel=false`; the CLI answers `--tunnel does not take a value`, exit 2).
 
 | Command | Use |
 |---|---|
@@ -15,6 +15,7 @@ Verified against `@mcp-use/cli@4.5.0` (2026-10-20), re-checked on 4.5.2 and 4.5.
 | `mcp-use skills install` (alias `add`) `[--path dir] [--json]` | copies the CLI's version-matched coding-agent skills (including Manufact Cloud guidance) into `.cursor/skills`, `.claude/skills` and `.agents/skills`, offline. It writes into the project: ask first; it overlaps `create-mcp-use-app --skills`. |
 
 ## Things that bite
+- **The Inspector API is same-origin only since 5.7.0** (inspector 20.5.0): a browser request to `/mcp/inspector/api/*` from another origin gets `403 {"error":"Cross-origin request not allowed"}`, including `127.0.0.1` against a server opened as `localhost` (`ran`, S31). Open the Inspector on the address the dev server prints. The standalone Inspector now listens on `127.0.0.1` (`--host` or `INSPECTOR_HOST` to change; allow other origins with `allowedOrigins` on `mountInspector` or `INSPECTOR_ALLOWED_ORIGINS`; changelog).
 - `mcp-use client` and `mcp-use screenshot` need the optional package **`@mcp-use/client`** in the project. Without it: `{"error":{"code":"client_install_required",…}}`. Install it as a devDependency (ask first).
 - `screenshot --wait-for <selector>` is evaluated in the **outer page**, not inside the view's iframe: `--wait-for body` works, `--wait-for "[data-status='ready']"` times out with `browser_timeout`. Use `--delay 1500` instead.
 - A view that paints no background looks black with dark text in the light-theme PNG (the capture host's backdrop shows through). Judge light-mode contrast only for views that paint their own surface.
@@ -26,4 +27,4 @@ Verified against `@mcp-use/cli@4.5.0` (2026-10-20), re-checked on 4.5.2 and 4.5.
 1. Protocol: tools, resources, prompts and skills through `mcp-use client` (or `mcpc`). Exit codes and JSON, no model involved.
 2. Model: does an LLM pick the right tool and does the view render? That needs a host (Inspector chat, ChatGPT developer mode, Archestra). `/mcp-use:verify` walks both.
 
-Sources: M1, S16, S7, S27, S28, S29, S30.
+Sources: M1, S16, S7, S27, S28, S29, S30, S31.

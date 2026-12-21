@@ -713,7 +713,7 @@
     },
     {
       "id": "CG-X05",
-      "title": "Platform caveats are surfaced (file entrypoint and WebMCP desktop only; mentions desktop and web; deep links not Android; forms need MRTR, desktop and web only)",
+      "title": "Platform caveats are surfaced (file and deep link entrypoints, annotations and WebMCP desktop only; mentions limited on mobile; forms need MRTR, desktop and web only)",
       "methods": [
         "manual"
       ],
@@ -723,7 +723,7 @@
       "static_rules": [],
       "probe_rules": [],
       "source": "O6",
-      "judge": "If the project uses a file entrypoint, mentions, WebMCP, deep links or forms, check that the README or the app description states the platform limits: file entrypoint and WebMCP are desktop only, mentions are desktop and web (not mobile), deep links are not on Android, forms need MRTR and are not on mobile."
+      "judge": "If the project uses a file entrypoint, mentions, WebMCP, deep links or forms, check that the README or the app description states the platform limits: file and deep link entrypoints, annotations and WebMCP are desktop only, mentions work on mobile only with limits, forms need MRTR and are not on mobile."
     },
     {
       "id": "CG-S01",
