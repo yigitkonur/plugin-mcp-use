@@ -1,22 +1,22 @@
 {
-  "as_of": "2026-12-14",
+  "as_of": "2026-12-21",
   "note": "sha256 (first 16 hex) of each page body; scripts/drift.mjs compares live pages to these. A change means: re-read the page, update the affected references and rules, then run scripts/drift.sh --update-hashes.",
   "pages": {
-    "https://developers.openai.com/plugins/reference.md": "f22976fa8d4d9ff4",
+    "https://developers.openai.com/plugins/reference.md": "5a46d49dd1bbf075",
     "https://developers.openai.com/plugins/concepts/ui-guidelines.md": "c720bf3c80262901",
     "https://developers.openai.com/plugins/plugin-guidelines.md": "4dda02480edbbd3e",
     "https://developers.openai.com/plugins/build/chatgpt-ui.md": "4c3b3dcd067bce8b",
     "https://developers.openai.com/plugins/build/extensions.md": "662c7b92b65a7ed1",
-    "https://raw.githubusercontent.com/openai/mcp-extensions/main/docs/spec.md": "7bfb5ab281757dce",
-    "https://raw.githubusercontent.com/archestra-ai/archestra/main/docs/pages/reference/apps-sdk.md": "83b98330c1f9086c",
+    "https://raw.githubusercontent.com/openai/mcp-extensions/main/docs/spec.md": "82f6a209abdcb43f",
+    "https://raw.githubusercontent.com/archestra-ai/archestra/main/docs/pages/reference/apps-sdk.md": "2d5e40e5182282da",
     "https://raw.githubusercontent.com/archestra-ai/archestra/main/docs/pages/chat/apps.md": "55186a396878f8af",
-    "https://raw.githubusercontent.com/archestra-ai/archestra/main/docs/pages/reference/archestra-mcp-server/apps-and-projects.md": "9a5bae5818467f62",
-    "https://developers.openai.com/plugins/deploy/submission.md": "7496b8efdc5df7eb",
+    "https://raw.githubusercontent.com/archestra-ai/archestra/main/docs/pages/reference/archestra-mcp-server/apps-and-projects.md": "9bd34c7e4ce625b3",
+    "https://developers.openai.com/plugins/deploy/submission.md": "8c7a6cfec7125c7d",
     "https://developers.openai.com/plugins/deploy/app-review.md": "7f91f810009d6ae3",
     "https://developers.openai.com/plugins/guides/security-privacy.md": "2d2841d00de974b9",
     "https://developers.openai.com/plugins/guides/submit-claude-plugin.md": "d4f19438468af3f4",
-    "https://developers.openai.com/plugins/llms.txt": "34af11c6aa13d013",
+    "https://developers.openai.com/plugins/llms.txt": "a294aea7fd5d6fca",
     "https://docs.mcp-use.com/llms.txt": "e448a5f846c91650",
-    "https://developers.openai.com/plugins/guides/widget-origin-migration.md": "fe870cf8f15bad03"
+    "https://developers.openai.com/plugins/guides/widget-origin-migration.md": "80a49880d3063dc8"
   }
 }

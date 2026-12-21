@@ -76,8 +76,36 @@ await server.proxy({
 export default server;
 ```
 
+## Server extensions (`extensions`, experimental, mcp-use 2.14.0)
+`new MCPServer({ extensions: [...] })` installs protocol extensions: a custom request method, a capability under `capabilities.extensions[id]`, or middleware around a method the server already answers. `ServerExtension` and `ServerExtensionContext` are exported by `mcp-use`; the API may change in a minor release. Use it for protocol-level additions only; tools, resources and `server.use` cover ordinary behavior.
+
+<!-- fixture: server-extension -->
+```ts
+import { MCPServer, type ServerExtension } from "mcp-use";
+import { z } from "zod";
+
+const audit: ServerExtension = {
+  id: "com.example/audit", // prefix-qualified and unique on the server
+  setup(ctx) {
+    ctx.capability({ version: 1 }); // without this the server advertises {}
+    ctx.setRequestHandler("com.example/audit/ping", { params: z.object({}) }, async () => ({ pong: true }));
+    ctx.use("tools/call", async (request, context, next) => {
+      console.log(`tools/call ${String(request.params?.["name"])}`);
+      return next(request, context);
+    });
+  },
+};
+
+const server = new MCPServer({ name: "audited", version: "1.0.0", extensions: [audit] });
+
+export default server;
+```
+- `setup` runs for **each request-scoped server**: keep shared state outside it.
+- `ctx.require("io.modelcontextprotocol/ui")` declares a dependency and fails when the server does not install it; the built-in UI extension exists only when views are registered. `ctx.setRequestHandler` refuses core methods (wrap those with `ctx.use`). [types: @modelcontextprotocol/server 2.5.0, mcp-use config.d.ts]
+- Observed on 2.14.0 (`ran`, S31): the capability appeared in `initialize` and `server/discover`, the custom method answered, and a `resources/read` wrapper also saw a cached view URI.
+
 ## Notifications and subscriptions
 - Request-scoped: `ctx.reportProgress`, `ctx.sendLog`, `ctx.sendNotification` (`context-and-middleware.md`). They are delivered on the request's response stream before the final result; `await` them.
 - Cross-request: `server.notifyToolsChanged()`, `notifyPromptsChanged()`, `notifyResourcesChanged()`, `notifyResourceUpdated(uri)`. They reach only clients currently listening and are not replayed after a reconnect, because the server keeps no session queue.
 
-Sources: M1, M2.
+Sources: M1, M2, S31.

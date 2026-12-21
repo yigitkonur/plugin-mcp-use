@@ -146,4 +146,7 @@ export const provider = oauthCustomProvider<{ id: string }>({
 - Keep checks next to the sensitive operation or in narrow `mcp:tools/call` middleware.
 - Do not put credentials in `server.settings` or in view state (`${CLAUDE_PLUGIN_ROOT}/skills/host-chatgpt/references/extensions.md`).
 
-Sources: M1, M2, O5, S18.
+## ChatGPT managed authorization (EMA, beta)
+ChatGPT can sign workspace members in without a separate login through the MCP Enterprise-Managed Authorization extension: your **authorization server** (not the MCP server) accepts a `urn:ietf:params:oauth:grant-type:jwt-bearer` assertion signed by OpenAI or Okta and returns an access token, and the Protected Resource Metadata names that issuer. It is a beta behind a waitlist for selected plugins in ChatGPT Business and Enterprise (O14, read 2026-12-21). mcp-use has nothing specific for it: the server verifies the resulting token like any other. Do not set it up unless the user has access.
+
+Sources: M1, M2, O5, S18, O14, S31.

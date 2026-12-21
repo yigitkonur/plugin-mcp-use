@@ -56,6 +56,7 @@ export default server;
 
 ## Rules
 - **`match` and `onSubscribe` are the access control.** Without `match`, a subscription gets an event when every subscription argument that is also a top-level field of `data` is equal, whoever subscribed. Arguments come from the client, so events carrying one user's data must check `ctx.userId` or `ctx.principal` in `match`, and refuse in `onSubscribe` (`EventsError("forbidden" | "invalidParams", message)`). `onSubscribe` also runs on every `events/poll` (poll keeps no subscription), so keep it cheap. [types: events/define.d.ts]
+- **2.14.0 (S31):** `events/*` is served through an SDK server extension, so extension middleware can wrap these methods on `2026-07-28`; `legacy: "reject"` now rejects legacy Events requests too (changelog; not run). Observed: an `Mcp-Name` header that does not match the event `name` answers HTTP 400, `-32020`. The official SDK 2.6.0 has its own `ext/events`; mcp-use still bundles 2.5.0, so keep using `server.event()`.
 - `match(ctx, event, args)` replaced the older `matches(args, data)` in 2.13.0. [docs: changelog 2.13.0]
 - **Webhooks need an authenticated client.** An anonymous webhook subscription is refused with an explanation; poll is open. `allowInsecureCallbacks` (and `MCP_USE_EVENTS_INSECURE=1`, which `mcp-use dev` sets) allows `http:`, private callback addresses and anonymous webhooks: development only, never set it in production. [types: events/define.d.ts] [docs: changelog 2.13.0, 2.13.1]
 - **Storage.** `events: { store }` in the server options. Default: Upstash Redis when `MCP_USE_PLATFORM_STORAGE_URL` and `_TOKEN` are set, a file under `.mcp-use/state/events/` in `mcp-use dev`, otherwise memory (`start` prints "Events store: in-memory (not shared across instances)", `ran`). Memory is wrong for more than one replica; use `upstashEventsStore` from `mcp-use/events` (`fileEventsStore` and `memoryEventsStore` are for development and tests). [types: events/store.d.ts]
@@ -64,4 +65,4 @@ export default server;
 - Webhook delivery is signed (Standard Webhooks `v1`), HTTPS only, public addresses only, no redirects, 10 s timeout. [types: events/webhook.d.ts]
 - Inspect: `mcp-use client <name> events list|poll <event>|subscribe <event> --url …|unsubscribe <event>` (in the CLI's code, not in its `--help` listing; needs `@mcp-use/client`) and, on Manufact Cloud, `mcp-use events subscriptions`. The client side is `@mcp-use/client/events` (`getEventsCatalog()`, poll/subscribe helpers, a webhook receiver) and the `useMcpEvent(mcp, name, { arguments })` React hook, which polls. [code: cli dist] [docs: changelog 2.13.0] [types: @mcp-use/client 2.5.0 events.d.ts, react/useMcpEvent.d.ts]
 
-Sources: S29, M2.
+Sources: S29, S31, M2.

@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-14",
+  "as_of": "2026-12-21",
   "note": "Every rule and reference cites an id from this file. URLs are the origin of the claim; no vendor text is copied into this repository.",
   "sources": {
     "M1": {
@@ -180,6 +180,14 @@
     "S30": {
       "title": "Spike S30: upstream changes 2026-12-07 to 2026-12-14 (mcp-use 2.13.3 on official SDK 2.5.0, create-mcp-use-app 2.2.0 lane-payments template, cli 5.6.3, OpenAI platform table and form/permission extensions, submission pages, widget-origin guide, Archestra usage-report tools)",
       "url": "spikes/S30-upstream-2026-12-14.md"
+    },
+    "O14": {
+      "title": "OpenAI: Managed authorization for plugins (Enterprise-Managed Authorization, beta)",
+      "url": "https://developers.openai.com/plugins/build/managed-authorization"
+    },
+    "S31": {
+      "title": "Spike S31: upstream changes 2026-12-14 to 2026-12-21 (mcp-use 2.14.0 server extensions and skill validation, cli 5.7.0 Inspector origin rule, official SDK server 2.6.0 and ext-apps 2.2.0, ChatGPT deep link entrypoint and navigate notification, Archestra usage reports)",
+      "url": "spikes/S31-upstream-2026-12-21.md"
     }
   }
 }

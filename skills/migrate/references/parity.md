@@ -18,6 +18,7 @@ The diff already ignores JSON key order and a top-level `$schema` (the official 
 | `CHANGED tool X: _meta` | intended when mcp-use adds `ui.visibility` or `ui.resourceUri`; check widget keys | otherwise investigate |
 | `CHANGED ui …` | expected when widgets are ported | verify with a screenshot |
 | `ADDED problem <list method>: <message>` | **regression**: a list endpoint (`tools/list`, `resources/list`, `resources/templates/list`, `prompts/list`) that answered on the old server now errors | fix the handler or the capability registration, then re-snapshot |
+| An error code that was `-32603` and is now `-32602` for bad params of a spec method, or the reverse | **benign**, still list it | server 2.6.0 answers `-32602`; mcp-use 2.14.0 bundles 2.5.0 (release notes, S31) |
 | `REMOVED problem …` | the old server's list error is gone | list it as an improvement; with a baseline from SDK 1.32.1 an empty declared capability showed `-32601` that 1.32.2 and mcp-use answer with an empty list |
 
 ## Serializer-only differences (zod 3 on SDK v1, zod 4 on mcp-use)

@@ -10,7 +10,7 @@
     "fromOpenAPI", "toNodeHandler", "createNextHandler", "withMcpUse", "mentions", "settings", "oauthProxy",
     "upstreamToken", "isBuilding", "completable", "notifyToolsChanged", "createJwtVerifier", "mixedAuth",
     "securitySchemes", "ToolCancelledError", "ThemeProvider", "ViewControls", "oauthCustomProvider",
-    "EventsError", "EventDefinition", "resolveViewResourceUri"
+    "EventsError", "EventDefinition", "resolveViewResourceUri", "ServerExtension"
   ],
   "deprecated": ["getHandler", "widget", "text", "object", "array", "error", "mix", "markdown", "html"]
 }
