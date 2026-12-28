@@ -23,7 +23,7 @@ ChatGPT implements the open MCP Apps standard and adds optional extensions in `w
 10. **ChatGPT reads OAuth challenges from `_meta["mcp/www_authenticate"]` on an error result (O5).** mcp-use 2.11.0 returns that with HTTP 200 for ChatGPT user agents and 401 for others (S18; `${CLAUDE_PLUGIN_ROOT}/skills/mcp-use-server/references/auth.md`).
 
 11. **The widget sandbox has no `window.alert`, `window.prompt`, `window.confirm` or `navigator.clipboard` (O11).** Build dialogs and copy controls into the view (rule CG-U20).
-12. **Submission is a portal flow, not just rules.** One MCP server per plugin, domain verification at `/.well-known/openai-apps-challenge`, five positive and three negative review test cases, and a continuous review that holds changed tools until they pass (`references/submission.md`).
+12. **Submission is a portal flow, not just rules.** One MCP server per plugin, domain verification at `/.well-known/openai-apps-challenge`, five positive and three negative review test cases, and a continuous review that holds changed tools until they pass. A new server URL or auth setting is staged and published as an MCP update, after which OAuth users reconnect (`references/submission.md`).
 13. **Widget origins are changing.** For remote MCP apps ChatGPT is moving the widget sandbox origin to one generated from the exact MCP server URL (announced deadline 15 December, S29): allow the new origin in API CORS and in `frame-ancestors` of embedded pages, keep the old one meanwhile, and let the view start with empty browser storage (rule CG-R09, `references/csp-and-iframes.md`).
 
 ## Where to read
