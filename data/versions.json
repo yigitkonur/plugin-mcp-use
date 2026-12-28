@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-21",
+  "as_of": "2026-12-28",
   "note": "known_good = the version the references, rules and examples were last verified against (a record, not a pin). Projects use latest by default; scripts/typecheck-fixtures.sh --latest checks the examples against npm latest. Ordering of this file does not matter.",
   "node": ">=22.22.2",
   "packages": {
